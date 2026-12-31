@@ -46,7 +46,8 @@ with sync_playwright() as p:
         page.locator("[data-kanti-play]").scroll_into_view_if_needed()
         page.screenshot(path=picture)
         said = page.evaluate("asked.join(' ')")
-        assert re.sub(r"\s+", " ", said) == want, said
+        # Some themes put the title outside the article.
+        assert re.sub(r"\s+", " ", said) in (want, want.split(". ", 1)[1]), said
         page.click("[data-kanti-play]"); assert page.inner_text("[data-kanti-play]") == "Continue"
         page.click("[data-kanti-play]"); page.click("[data-kanti-stop]")
         assert page.is_hidden("[data-kanti-stop]") and not wrong, wrong
