@@ -1,0 +1,40 @@
+name: Test in the real Moodle
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    strategy: { matrix: { moodle: [MOODLE_405_STABLE, MOODLE_503_STABLE] }, fail-fast: false }
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: pass, POSTGRES_DB: moodle }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", extensions: "pgsql, intl, gd, zip, soap, sodium", ini-values: "max_input_vars=5000" }
+      - run: |
+          mkdir -p out/kantilisten; cp -R block_kantilisten.php version.php styles.css thirdpartylibs.xml classes db js lang LICENSE NOTICE CMUDICT-LICENSE README.md out/kantilisten/; (cd out; zip -qr block_kantilisten-1.0.1.zip kantilisten)
+          git clone -q --depth 1 -b ${{ matrix.moodle }} https://github.com/moodle/moodle.git $RUNNER_TEMP/moodle; cd $RUNNER_TEMP/moodle; [ -f composer.json ] && composer install -n -q --no-dev || true
+          R=$PWD; [ -d public ] && R=$PWD/public; unzip -q $GITHUB_WORKSPACE/out/block_kantilisten-1.0.1.zip -d $R/blocks; mkdir -p $RUNNER_TEMP/data
+          php admin/cli/install.php --non-interactive --agree-license --lang=en --wwwroot=http://127.0.0.1:8080 --dataroot=$RUNNER_TEMP/data --dbtype=pgsql --dbhost=127.0.0.1 --dbname=moodle --dbuser=postgres --dbpass=pass --fullname=Tea --shortname=tea --adminpass=Long-test-1 --adminemail=ana@example.com | tail -3
+          ID=$(php $GITHUB_WORKSPACE/test/course.php $PWD | tail -1); echo "page $ID"
+          PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8080 -t $R > $GITHUB_WORKSPACE/server.log 2>&1 & sleep 3; cd $GITHUB_WORKSPACE
+          pip install -q playwright; python -m playwright install --with-deps chromium firefox > /dev/null
+          python test/in_browser.py "http://127.0.0.1:8080/mod/page/view.php?id=$ID" out/page.png "Your tea is ready. The cup is hot. First point. Second point." admin:Long-test-1@http://127.0.0.1:8080/login/index.php
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.moodle }}", path: "out/*.png\nout/*.zip\nserver.log" }
+  release: # The file that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: MOODLE_503_STABLE, path: files }
+      - run: gh release create $GITHUB_REF_NAME files/out/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Moodle" --notes "Site administration, Plugins, Install plugins: drop the zip file there. Then add the block Listen button (Kanti)."
+        env: { GH_TOKEN: "${{ github.token }}" }
