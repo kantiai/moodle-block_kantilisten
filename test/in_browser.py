@@ -24,7 +24,12 @@ with sync_playwright() as p:
             name, word = who.split(":")
             page.fill("#username", name); page.fill("#password", word); page.press("#password", "Enter"); page.wait_for_load_state()
         page.goto(url)
-        page.wait_for_selector("[data-kanti-bound]", timeout=20000)
+        try:
+            page.wait_for_selector("[data-kanti-bound]", timeout=20000)
+        except Exception:
+            page.screenshot(path=picture)
+            print(page.title(), "|", page.inner_text("body")[:600])
+            raise
         sentences = (here / "sentences.txt").read_text().splitlines()
         got = page.evaluate("""(lines) => new Promise((done, no) => { const d = document.querySelector('.kanti-listen-player').dataset, w = new Worker(d.kantiWorker), out = []
           w.onerror = e => no(e.message); w.onmessage = ({ data }) => { if (!data.ok) return no(data.error); const b = new Uint8Array(data.pcm); let h = 0x811c9dc5
