@@ -20,7 +20,7 @@
 
   function extractText(root, selector) {
     const clone = findText(root, selector).cloneNode(true);
-    clone.querySelectorAll(SKIP).forEach((n) => n.remove());
+    clone.querySelectorAll(root.dataset.kantiSkip ? SKIP + ", " + root.dataset.kantiSkip : SKIP).forEach((n) => n.remove());
     // Keep a heading or list item from running into the next line.
     clone.querySelectorAll(BLOCKS).forEach((n) => n.append("\n"));
     clone.querySelectorAll("br").forEach((n) => n.replaceWith("\n"));

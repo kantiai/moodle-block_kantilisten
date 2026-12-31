@@ -24,6 +24,9 @@ with sync_playwright() as p:
             name, word = who.split(":")
             page.fill("#username", name); page.fill("#password", word); page.press("#password", "Enter"); page.wait_for_load_state()
         page.goto(url)
+        shut = page.locator(".drawer-right-toggle button")  # Moodle keeps its blocks in a drawer.
+        if shut.count() and page.locator(".kanti-listen-player").count() and not page.locator(".kanti-listen-player").first.is_visible():
+            shut.first.click()
         try:
             page.wait_for_selector("[data-kanti-bound]", timeout=20000)
         except Exception:
