@@ -17,7 +17,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with: { php-version: "8.3", extensions: "pgsql, intl, gd, zip, soap, sodium", ini-values: "max_input_vars=5000" }
       - run: |
-          mkdir -p out/kantilisten; cp -R block_kantilisten.php version.php styles.css thirdpartylibs.xml classes db js lang LICENSE NOTICE CMUDICT-LICENSE README.md out/kantilisten/; (cd out; zip -qr block_kantilisten-1.0.1.zip kantilisten)
+          mkdir -p out/kantilisten; cp -R block_kantilisten.php version.php styles.css thirdpartylibs.xml classes db js lang LICENSE LICENSE-VOICE NOTICE CMUDICT-LICENSE README.md out/kantilisten/; (cd out; zip -qr block_kantilisten-1.0.1.zip kantilisten)
           git clone -q --depth 1 -b ${{ matrix.moodle }} https://github.com/moodle/moodle.git $RUNNER_TEMP/moodle; cd $RUNNER_TEMP/moodle; [ -f composer.json ] && composer install -n -q --no-dev || true
           R=$PWD; [ -d public ] && R=$PWD/public; unzip -q $GITHUB_WORKSPACE/out/block_kantilisten-1.0.1.zip -d $R/blocks; mkdir -p $RUNNER_TEMP/data
           php admin/cli/install.php --non-interactive --agree-license --lang=en --wwwroot=http://127.0.0.1:8080 --dataroot=$RUNNER_TEMP/data --dbtype=pgsql --dbhost=127.0.0.1 --dbname=moodle --dbuser=postgres --dbpass=pass --fullname=Tea --shortname=tea --adminpass=Long-test-1 --adminemail=ana@example.com | tail -3
