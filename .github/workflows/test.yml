@@ -36,5 +36,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: MOODLE_503_STABLE, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/out/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Moodle" --notes "Site administration, Plugins, Install plugins: drop the zip file there. Then add the block Listen button (Kanti)."
+      - run: gh release create $GITHUB_REF_NAME files/out/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Moodle" --notes "Site administration, Plugins, Install plugins, and drop the zip file there. Then add the block Listen button (Kanti)."
         env: { GH_TOKEN: "${{ github.token }}" }
