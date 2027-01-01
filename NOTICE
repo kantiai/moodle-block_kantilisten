@@ -1,6 +1,9 @@
 Kanti Tiny
 Copyright 2026 Kanti AI (https://kantiai.com)
 
+Kanti AI also offers the copy of the Kanti Tiny engine and voice in this package under the GNU General Public License,
+version 3 or later. The Apache License, Version 2.0 (LICENSE-VOICE) stays valid beside it. This is about this copy only.
+
 The pronunciation dictionary in engine/g2p_words_data.h is made from the CMU Pronouncing Dictionary,
 Copyright (C) 1993-2015 Carnegie Mellon University. Its licence is in CMUDICT-LICENSE and must travel with every copy.
 
@@ -10,3 +13,6 @@ Kokoro 82M (Apache-2.0) was used to time the training clips. No code or weights 
 WebAssembly SIMD browser kernels adapted from Warp (warp-tts),
 Copyright 2026 Chuanqi Sun (https://github.com/chuanqisun/warp-tts),
 licensed under the Apache License, Version 2.0.
+
+A few lines of the engine were contributed by Rodrigo Siqueira, langrenlibai and gtxaspec on GitHub.
+Their lines and the kernels named above stay under the Apache License, Version 2.0, which version 3 of the GPL accepts.

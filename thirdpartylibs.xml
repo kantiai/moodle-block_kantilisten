@@ -4,14 +4,16 @@
     <location>js/kanti.wasm</location>
     <name>Kanti Tiny voice</name>
     <version>1.0.4</version>
-    <license>Apache-2.0</license>
+    <license>GPL-3.0-or-later or Apache-2.0</license>
+    <copyright>2026 Kanti AI and the people named in NOTICE</copyright>
     <repository>https://github.com/kantiai/kanti-sdk</repository>
   </library>
   <library>
     <location>js/kanti-simd.wasm</location>
     <name>Kanti Tiny voice, for browsers with vector instructions</name>
     <version>1.0.4</version>
-    <license>Apache-2.0</license>
+    <license>GPL-3.0-or-later or Apache-2.0</license>
+    <copyright>2026 Kanti AI and the people named in NOTICE</copyright>
     <repository>https://github.com/kantiai/kanti-sdk</repository>
   </library>
 </libraries>

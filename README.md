@@ -8,7 +8,7 @@ Add one block to a course, and every page in it has a Listen button. Good for ti
 
 ## Start
 
-1. Download `block_kantilisten-1.0.4.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
+1. Download `block_kantilisten-1.0.5.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
 2. In Moodle, open **Site administration, Plugins, Install plugins** and drop the file there.
 3. In a course, turn editing on and choose **Add a block, Listen button (Kanti)**. To have it everywhere, open the block's settings and choose **Any page**.
 
@@ -16,7 +16,7 @@ Add one block to a course, and every page in it has a Listen button. Good for ti
 
 - No account, no API key, no fee for each student.
 - The speech is made in the student's browser. The text of your course goes to nobody, and the plugin stores nothing about anybody.
-- The voice and its engine are one file of 355 KB. It loads only when somebody presses the button.
+- The voice and its engine are one file of 357 KB. It loads only when somebody presses the button.
 - Students can pause, continue and stop, also with the keyboard.
 
 Moodle 4.5 to 5.3. English, one voice.
@@ -27,4 +27,4 @@ Every change is installed in the real Moodle 4.5 and 5.3 and pressed in Chromium
 
 ## Licence
 
-The block is GPL-3.0-or-later. The voice file is Apache-2.0 (`LICENSE-VOICE`, `NOTICE`, `CMUDICT-LICENSE`). Made by [Kanti AI](https://kantiai.com/?utm_source=moodle&utm_medium=listing).
+The block is GPL-3.0-or-later. Kanti AI also offers the copy of the Kanti Tiny engine and voice in this package under the GPL, version 3 or later, and Apache-2.0 stays valid beside it (`LICENSE-VOICE`). `NOTICE` names the parts that others wrote, and `CMUDICT-LICENSE` has the notice of the dictionary. The source of the voice files is in [kanti-sdk 1.0.4](https://github.com/kantiai/kanti-sdk/tree/v1.0.4), in `engine` and `addons/core/wasm`. Made by [Kanti AI](https://kantiai.com/?utm_source=moodle&utm_medium=listing).

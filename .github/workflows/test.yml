@@ -17,9 +17,9 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with: { php-version: "8.3", extensions: "pgsql, intl, gd, zip, soap, sodium", ini-values: "max_input_vars=5000" }
       - run: |
-          mkdir -p out/kantilisten; cp -R block_kantilisten.php version.php styles.css thirdpartylibs.xml classes db js lang LICENSE LICENSE-VOICE NOTICE CMUDICT-LICENSE README.md out/kantilisten/; (cd out; zip -qr block_kantilisten-1.0.4.zip kantilisten)
+          mkdir -p out/kantilisten; cp -R block_kantilisten.php version.php styles.css thirdpartylibs.xml classes db js lang LICENSE LICENSE-VOICE NOTICE CMUDICT-LICENSE README.md CHANGELOG.md out/kantilisten/; (cd out; zip -qr block_kantilisten-1.0.5.zip kantilisten)
           git clone -q --depth 1 -b ${{ matrix.moodle }} https://github.com/moodle/moodle.git $RUNNER_TEMP/moodle; cd $RUNNER_TEMP/moodle; [ -f composer.json ] && composer install -n -q --no-dev || true
-          R=$PWD; [ -d public ] && R=$PWD/public; unzip -q $GITHUB_WORKSPACE/out/block_kantilisten-1.0.4.zip -d $R/blocks; mkdir -p $RUNNER_TEMP/data
+          R=$PWD; [ -d public ] && R=$PWD/public; unzip -q $GITHUB_WORKSPACE/out/block_kantilisten-1.0.5.zip -d $R/blocks; mkdir -p $RUNNER_TEMP/data
           php admin/cli/install.php --non-interactive --agree-license --lang=en --wwwroot=http://127.0.0.1:8080 --dataroot=$RUNNER_TEMP/data --dbtype=pgsql --dbhost=127.0.0.1 --dbname=moodle --dbuser=postgres --dbpass=pass --fullname=Tea --shortname=tea --adminpass=Long-test-1 --adminemail=ana@example.com | tail -3
           ID=$(php $GITHUB_WORKSPACE/test/course.php $PWD | tail -1); echo "page $ID"
           PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8080 -t $R > $GITHUB_WORKSPACE/server.log 2>&1 & sleep 3; cd $GITHUB_WORKSPACE
@@ -28,13 +28,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.moodle }}", path: "out/*.png\nout/*.zip\nserver.log" }
+  checks: # moodle-plugin-ci, the tool of Moodle's own review, on the file that is released.
+    needs: test
+    strategy: { matrix: { include: [ { moodle: MOODLE_405_STABLE, php: "8.1", db: pgsql }, { moodle: MOODLE_405_STABLE, php: "8.3", db: mariadb }, { moodle: MOODLE_503_STABLE, php: "8.3", db: pgsql }, { moodle: MOODLE_503_STABLE, php: "8.4", db: mariadb } ] }, fail-fast: false }
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: postgres, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-retries 5
+      mariadb:
+        image: mariadb:11
+        env: { MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1", MYSQL_CHARACTER_SET_SERVER: utf8mb4, MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci }
+        ports: ["3306:3306"]
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-retries 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: MOODLE_503_STABLE, path: files }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ matrix.php }}", ini-values: "max_input_vars=5000", coverage: none }
+      - run: |
+          unzip -q files/out/*.zip -d plugin
+          composer create-project -n -q --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          echo "$PWD/ci/bin" >> $GITHUB_PATH; echo "$PWD/ci/vendor/bin" >> $GITHUB_PATH; sudo locale-gen en_AU.UTF-8 > /dev/null; echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
+      - run: moodle-plugin-ci install --plugin ./plugin/kantilisten --db-host=127.0.0.1
+        env: { DB: "${{ matrix.db }}", MOODLE_BRANCH: "${{ matrix.moodle }}" }
+      - run: |
+          bad=0; for c in phplint "phpcs --max-warnings 0" "phpdoc --max-warnings 0" validate savepoints mustache "grunt --max-lint-warnings 0"; do echo "== $c"; moodle-plugin-ci $c || { bad=1; echo "::error::$c"; }; done; exit $bad
   release: # The file that the tests above have just used.
     if: github.ref_type == 'tag'
-    needs: test
+    needs: [test, checks]
     runs-on: ubuntu-24.04
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
         with: { name: MOODLE_503_STABLE, path: files }
-      - run: gh release create $GITHUB_REF_NAME files/out/*.zip --repo $GITHUB_REPOSITORY --title "Kanti Listen for Moodle" --notes "Ranges, timers, page counts and fractions are read right. Site administration, Plugins, Install plugins, and drop the zip file there. Then add the block Listen button (Kanti)."
+      - run: cd files/out && sha256sum *.zip | tee SHA256SUMS
+      - run: gh release create $GITHUB_REF_NAME files/out/*.zip files/out/SHA256SUMS --repo $GITHUB_REPOSITORY --title "Kanti Listen for Moodle" --notes "The voice in this package is now also offered under the GPL, version 3 or later. Browsers fetch the new voice right after an update. Site administration, Plugins, Install plugins, and drop the zip file there. Then add the block Listen button (Kanti)."
         env: { GH_TOKEN: "${{ github.token }}" }

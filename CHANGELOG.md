@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5 (1 January 2027)
+
+- **The licence fits Moodle.** Kanti AI now also offers the copy of the Kanti Tiny engine and voice in this package under the GPL, version 3 or later. Apache-2.0 stays valid beside it, and `NOTICE` names the parts that others wrote.
+- **Browsers fetch the new voice after an update.** Until now a browser could keep the voice file of 1.0.2 for a while.
+- The voice files are the same as in 1.0.4.
+
 ## 1.0.4 (1 January 2027)
 
 The voice is now [Kanti Tiny 1.0.4](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md).
