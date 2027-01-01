@@ -1,12 +1,16 @@
 /* Makes the speech in the visitor's browser. SPDX-License-Identifier: GPL-2.0-or-later */
 "use strict";
 
+// Two builds of the same voice. The faster one needs vector instructions, and this asks the browser for them.
+const FAST = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,7,1,96,2,123,123,1,123,3,2,1,0,10,11,1,9,0,32,0,32,1,253,186,1,11]));
+
 let enginePromise = null;
 
 async function getEngine(wasmUrl) {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const bytes = await (await fetch(wasmUrl)).arrayBuffer();
+      const file = FAST ? wasmUrl.replace("kanti.wasm", "kanti-simd.wasm") : wasmUrl;
+      const bytes = await (await fetch(file)).arrayBuffer();
       let chunks = null, mem = null;
       const { instance } = await WebAssembly.instantiate(bytes, {
         env: {

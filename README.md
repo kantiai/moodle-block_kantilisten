@@ -8,7 +8,7 @@ Add one block to a course, and every page in it has a Listen button. Good for ti
 
 ## Start
 
-1. Download `block_kantilisten-1.0.1.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
+1. Download `block_kantilisten-1.0.2.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
 2. In Moodle, open **Site administration, Plugins, Install plugins** and drop the file there.
 3. In a course, turn editing on and choose **Add a block, Listen button (Kanti)**. To have it everywhere, open the block's settings and choose **Any page**.
 
@@ -16,7 +16,7 @@ Add one block to a course, and every page in it has a Listen button. Good for ti
 
 - No account, no API key, no fee for each student.
 - The speech is made in the student's browser. The text of your course goes to nobody, and the plugin stores nothing about anybody.
-- The voice and its engine are one file of 262 KB. It loads only when somebody presses the button.
+- The voice and its engine are one file of 355 KB. It loads only when somebody presses the button.
 - Students can pause, continue and stop, also with the keyboard.
 
 Moodle 4.5 to 5.3. English, one voice.

@@ -34,11 +34,14 @@ with sync_playwright() as p:
             print(page.title(), "|", page.inner_text("body")[:600])
             raise
         sentences = (here / "sentences.txt").read_text().splitlines()
-        got = page.evaluate("""(lines) => new Promise((done, no) => { const d = document.querySelector('.kanti-listen-player').dataset, w = new Worker(d.kantiWorker), out = []
+        # Once with the file this browser picks, once with the plain one for browsers without vector instructions.
+        for plain in (False, True):
+            got = page.evaluate("""([lines, plain]) => new Promise((done, no) => { const d = document.querySelector('.kanti-listen-player').dataset, out = [], full = f => new URL(f, location).href
+          const w = new Worker(plain ? URL.createObjectURL(new Blob([`WebAssembly.validate = () => false; importScripts(${JSON.stringify(full(d.kantiWorker))})`])) : d.kantiWorker)
           w.onerror = e => no(e.message); w.onmessage = ({ data }) => { if (!data.ok) return no(data.error); const b = new Uint8Array(data.pcm); let h = 0x811c9dc5
             for (const x of b) h = Math.imul(h ^ x, 0x01000193) >>> 0; out.push(`${data.id + 1} ${b.length / 2} ${h}`); if (out.length === lines.length) done(out) }
-          lines.forEach((text, id) => w.postMessage({ id, wasmUrl: d.kantiWasm, text, seed: 0x5eed1234 })) })""", sentences)
-        assert got == (here / "expected.txt").read_text().split("\n")[:50]
+          lines.forEach((text, id) => w.postMessage({ id, wasmUrl: full(d.kantiWasm), text, seed: 0x5eed1234 })) })""", [sentences, plain])
+            assert got == (here / "expected.txt").read_text().split("\n")[:50]
         page.evaluate("asked.length = 0")
         page.click("[data-kanti-play]")
         page.wait_for_function("heard > 2", timeout=20000)
