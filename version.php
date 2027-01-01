@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_kantilisten';
-$plugin->version   = 2027010100;
-$plugin->release   = '1.0.2';
+$plugin->version   = 2027010101;
+$plugin->release   = '1.0.4';
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;

@@ -8,7 +8,7 @@ Add one block to a course, and every page in it has a Listen button. Good for ti
 
 ## Start
 
-1. Download `block_kantilisten-1.0.2.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
+1. Download `block_kantilisten-1.0.4.zip` from the [latest release](https://github.com/kantiai/moodle-block_kantilisten/releases/latest).
 2. In Moodle, open **Site administration, Plugins, Install plugins** and drop the file there.
 3. In a course, turn editing on and choose **Add a block, Listen button (Kanti)**. To have it everywhere, open the block's settings and choose **Any page**.
 
