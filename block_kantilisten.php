@@ -53,8 +53,8 @@ class block_kantilisten extends block_base {
         }
         $data = [
             'class' => 'kanti-listen-player',
-            'data-kanti-wasm' => (new moodle_url('/blocks/kantilisten/js/kanti.wasm', ['v' => '105']))->out(false),
-            'data-kanti-worker' => (new moodle_url('/blocks/kantilisten/js/worker.js', ['v' => '105']))->out(false),
+            'data-kanti-wasm' => (new moodle_url('/blocks/kantilisten/js/kanti.wasm', ['v' => '110']))->out(false),
+            'data-kanti-worker' => (new moodle_url('/blocks/kantilisten/js/worker.js', ['v' => '110']))->out(false),
             'data-kanti-skip' => '.modified, .activity-navigation, .completion-info, '
                 . '.stickyfooter, #sticky-footer, [data-region="sticky-footer"]',
             'data-kanti-selector' => '#region-main [role=main], [role=main], main',
