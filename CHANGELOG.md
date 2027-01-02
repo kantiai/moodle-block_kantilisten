@@ -2,7 +2,7 @@
 
 ## 1.1.0 (3 January 2027)
 
-The voice is now [Kanti Tiny 1.1.1](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md).
+The voice is now [Kanti Tiny 1.1.2](https://github.com/kantiai/kanti-tts/blob/main/CHANGELOG.md).
 
 - **A smaller and lighter voice.** The fast file needs 1.9 MB of memory instead of 2.6 MB, and it is 332 KB instead of 357 KB. On an Apple M4 it is as fast as before. On an Intel Xeon it was a quarter faster in our test.
 - The voice has not changed. The 50 reference sentences give the same samples as before.
